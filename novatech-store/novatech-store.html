@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NovaTech Store</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #1a1a24;
+    --bg4: #22222e;
+    --accent: #6c63ff;
+    --accent2: #a78bfa;
+    --accent3: #38bdf8;
+    --text: #f0f0f8;
+    --text2: #9090b0;
+    --text3: #5a5a7a;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(108,99,255,0.3);
+    --card-bg: #14141e;
+    --danger: #f87171;
+    --success: #4ade80;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --nav-h: 68px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-bottom: var(--nav-h);
+  }
+
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+  .page { display: none; min-height: calc(100vh - var(--nav-h)); animation: fadeIn 0.2s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(4px); } to { opacity:1; transform: translateY(0); } }
+
+  /* BOTTOM NAV */
+  .nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: var(--nav-h);
+    background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px; cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    padding-bottom: 4px;
+  }
+  .nav-item svg { width: 22px; height: 22px; stroke: var(--text3); transition: all 0.2s; }
+  .nav-item span { font-size: 10px; color: var(--text3); font-weight: 500; transition: all 0.2s; }
+  .nav-item.active svg { stroke: var(--accent); }
+  .nav-item.active span { color: var(--accent); }
+  .nav-item:active { transform: scale(0.9); }
+  .cart-badge {
+    position: absolute; top: 6px; right: calc(50% - 18px);
+    background: var(--accent); color: #fff;
+    font-size: 9px; font-weight: 700;
+    width: 16px; height: 16px; border-radius: 50%;
+    display: none; align-items: center; justify-content: center;
+  }
+  .cart-badge.show { display: flex; }
+
+  /* HEADER */
+  .header {
+    padding: 16px 20px 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(20px); z-index: 50;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; }
+  .logo span { color: var(--accent); }
+  .header-actions { display: flex; gap: 12px; align-items: center; }
+  .icon-btn { background: var(--bg3); border: none; border-radius: 10px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .icon-btn svg { width: 18px; height: 18px; stroke: var(--text2); }
+
+  /* HOME PAGE */
+  .hero {
+    margin: 16px 16px 0;
+    background: linear-gradient(135deg, #1a1040 0%, #0d1a2e 100%);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    position: relative; overflow: hidden;
+    border: 1px solid var(--border2);
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(108,99,255,0.25) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag { font-size: 11px; font-weight: 600; color: var(--accent2); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
+  .hero h2 { font-size: 26px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; }
+  .hero h2 em { font-style: normal; color: var(--accent2); }
+  .hero p { font-size: 13px; color: var(--text2); margin-bottom: 18px; line-height: 1.5; }
+  .hero-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 10px 20px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .hero-btn:active { transform: scale(0.96); background: #5a52e0; }
+  .hero-price { position: absolute; bottom: 20px; right: 20px; text-align: right; }
+  .hero-price .old { font-size: 12px; color: var(--text3); text-decoration: line-through; }
+  .hero-price .new { font-size: 22px; font-weight: 700; color: var(--accent2); }
+
+  .section-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 12px; }
+  .section-header h3 { font-size: 18px; font-weight: 700; }
+  .see-all { font-size: 13px; color: var(--accent); font-weight: 500; cursor: pointer; background: none; border: none; }
+
+  /* CATEGORIES */
+  .cats-scroll { display: flex; gap: 10px; padding: 0 16px 4px; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .cats-scroll::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 16px;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    transition: all 0.2s; scroll-snap-align: start;
+    min-width: 72px;
+  }
+  .cat-chip.active, .cat-chip:active { background: rgba(108,99,255,0.15); border-color: var(--accent); }
+  .cat-chip .icon { font-size: 22px; }
+  .cat-chip span { font-size: 11px; color: var(--text2); font-weight: 500; }
+
+  /* PRODUCT CARDS */
+  .products-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px 16px; }
+  .product-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; cursor: pointer;
+    transition: all 0.2s; position: relative;
+  }
+  .product-card:active { transform: scale(0.97); }
+  .product-card .badge {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--accent); color: #fff;
+    font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+    z-index: 2;
+  }
+  .product-card .badge.new { background: #10b981; }
+  .product-card .badge.sale { background: #f59e0b; color: #000; }
+  .product-img {
+    width: 100%; aspect-ratio: 1;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 60px;
+    border-bottom: 1px solid var(--border);
+  }
+  .product-info { padding: 12px; }
+  .product-info .name { font-size: 13px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+  .product-info .brand { font-size: 11px; color: var(--text3); margin-bottom: 8px; }
+  .product-info .price-row { display: flex; align-items: center; justify-content: space-between; }
+  .product-info .price { font-size: 15px; font-weight: 700; color: var(--accent2); }
+  .product-info .old-price { font-size: 11px; color: var(--text3); text-decoration: line-through; }
+  .add-btn {
+    width: 28px; height: 28px; background: var(--accent);
+    border: none; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; transition: all 0.15s;
+  }
+  .add-btn:active { transform: scale(0.88); background: #5a52e0; }
+  .add-btn svg { width: 14px; height: 14px; stroke: #fff; }
+
+  /* PRODUCTS LIST (single col) */
+  .products-list { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 16px; }
+  .product-list-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: var(--radius); display: flex; gap: 14px;
+    padding: 12px; cursor: pointer; transition: all 0.2s; align-items: center;
+  }
+  .product-list-card:active { transform: scale(0.98); }
+  .product-list-img { width: 72px; height: 72px; background: var(--bg3); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 36px; flex-shrink: 0; }
+  .product-list-info { flex: 1; }
+  .product-list-info .name { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .product-list-info .brand { font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+  .product-list-info .price-row { display: flex; align-items: center; gap: 8px; }
+  .product-list-info .price { font-size: 16px; font-weight: 700; color: var(--accent2); }
+  .product-list-info .old-price { font-size: 12px; color: var(--text3); text-decoration: line-through; }
+
+  /* CATALOG */
+  .search-bar {
+    display: flex; align-items: center; gap: 10px;
+    margin: 12px 16px; background: var(--bg3);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 10px 14px;
+  }
+  .search-bar svg { width: 18px; height: 18px; stroke: var(--text3); flex-shrink: 0; }
+  .search-bar input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 14px; flex: 1;
+  }
+  .search-bar input::placeholder { color: var(--text3); }
+
+  /* PRODUCT PAGE */
+  .product-page-img {
+    width: 100%; aspect-ratio: 1;
+    background: var(--bg2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 120px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .back-btn {
+    position: absolute; top: 16px; left: 16px;
+    background: rgba(10,10,15,0.8); border: 1px solid var(--border);
+    border-radius: 10px; width: 38px; height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; backdrop-filter: blur(10px);
+    z-index: 10;
+  }
+  .back-btn svg { width: 18px; height: 18px; stroke: var(--text); }
+  .product-page-content { padding: 20px 20px 100px; }
+  .product-page-brand { font-size: 13px; color: var(--accent); font-weight: 600; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .product-page-name { font-size: 24px; font-weight: 800; line-height: 1.2; margin-bottom: 10px; }
+  .product-page-prices { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; }
+  .product-page-price { font-size: 28px; font-weight: 700; color: var(--accent2); }
+  .product-page-old { font-size: 16px; color: var(--text3); text-decoration: line-through; }
+  .product-page-discount { background: rgba(251,191,36,0.15); color: #fbbf24; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+  .rating-row { display: flex; align-items: center; gap: 6px; margin-bottom: 16px; }
+  .stars { color: #fbbf24; font-size: 14px; letter-spacing: 1px; }
+  .rating-text { font-size: 13px; color: var(--text2); }
+  .product-page-desc { font-size: 14px; color: var(--text2); line-height: 1.7; margin-bottom: 20px; }
+  .specs { background: var(--bg3); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 20px; border: 1px solid var(--border); }
+  .specs h4 { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+  .spec-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-row .k { color: var(--text3); }
+  .spec-row .v { color: var(--text); font-weight: 500; }
+  .page-add-btn {
+    position: fixed; bottom: var(--nav-h); left: 0; right: 0;
+    padding: 12px 20px; background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(20px); border-top: 1px solid var(--border);
+    z-index: 90;
+  }
+  .big-btn {
+    width: 100%; background: var(--accent); border: none;
+    border-radius: var(--radius-sm); padding: 15px;
+    font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700;
+    color: #fff; cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .big-btn:active { transform: scale(0.98); background: #5a52e0; }
+  .big-btn.added { background: #10b981; }
+  .big-btn svg { width: 18px; height: 18px; stroke: #fff; }
+
+  /* CART */
+  .cart-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 60vh; gap: 16px; padding: 20px;
+  }
+  .cart-empty .icon { font-size: 64px; opacity: 0.3; }
+  .cart-empty p { font-size: 16px; color: var(--text2); text-align: center; }
+  .cart-empty .sub { font-size: 14px; color: var(--text3); }
+  .cart-items { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .cart-item {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: var(--radius); display: flex; align-items: center; gap: 12px; padding: 12px;
+  }
+  .cart-item-img { width: 60px; height: 60px; background: var(--bg3); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 30px; flex-shrink: 0; }
+  .cart-item-info { flex: 1; }
+  .cart-item-info .name { font-size: 13px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+  .cart-item-info .price { font-size: 15px; font-weight: 700; color: var(--accent2); }
+  .cart-item-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+  .qty-btn { width: 28px; height: 28px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; color: var(--text); line-height: 1; transition: all 0.15s; }
+  .qty-btn:active { transform: scale(0.88); background: var(--bg4); }
+  .qty-num { font-size: 14px; font-weight: 700; min-width: 20px; text-align: center; }
+  .del-btn { background: none; border: none; cursor: pointer; padding: 4px; }
+  .del-btn svg { width: 16px; height: 16px; stroke: var(--text3); }
+  .cart-footer {
+    position: sticky; bottom: var(--nav-h); background: rgba(10,10,15,0.97);
+    backdrop-filter: blur(20px); border-top: 1px solid var(--border);
+    padding: 14px 16px; z-index: 50;
+  }
+  .cart-total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .cart-total-row .label { font-size: 14px; color: var(--text2); }
+  .cart-total-row .amount { font-size: 22px; font-weight: 700; color: var(--text); }
+  .cart-items-count { font-size: 13px; color: var(--text3); }
+
+  /* CHECKOUT */
+  .checkout-form { padding: 16px; }
+  .form-section { margin-bottom: 20px; }
+  .form-section h3 { font-size: 15px; font-weight: 700; margin-bottom: 12px; color: var(--text2); }
+  .form-field { margin-bottom: 12px; }
+  .form-field label { font-size: 12px; color: var(--text3); font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; display: block; margin-bottom: 6px; }
+  .form-field input, .form-field textarea {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 14px;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px;
+    outline: none; transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  .form-field input:focus, .form-field textarea:focus { border-color: var(--accent); }
+  .form-field textarea { min-height: 80px; resize: none; }
+  .order-summary { background: var(--bg3); border-radius: var(--radius-sm); border: 1px solid var(--border); padding: 16px; margin-bottom: 20px; }
+  .order-summary h3 { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+  .summary-item { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; }
+  .summary-item .item-name { color: var(--text2); flex: 1; margin-right: 8px; }
+  .summary-item .item-price { font-weight: 600; color: var(--text); white-space: nowrap; }
+  .summary-divider { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+  .summary-total { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; padding-top: 4px; }
+  .summary-total .total-price { color: var(--accent2); }
+
+  /* SUCCESS */
+  .success-page {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 80vh; padding: 40px 24px;
+    text-align: center;
+  }
+  .success-icon {
+    width: 80px; height: 80px; background: rgba(74,222,128,0.15);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    margin-bottom: 24px;
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popIn { from { transform: scale(0); opacity:0; } to { transform: scale(1); opacity:1; } }
+  .success-icon svg { width: 40px; height: 40px; stroke: var(--success); }
+  .success-page h2 { font-size: 26px; font-weight: 800; margin-bottom: 10px; }
+  .success-page p { font-size: 15px; color: var(--text2); line-height: 1.6; margin-bottom: 8px; }
+  .order-num { font-size: 13px; color: var(--text3); margin-bottom: 32px; }
+  .order-num span { color: var(--accent2); font-weight: 700; }
+
+  /* PROFILE */
+  .profile-header {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 28px 20px 20px; border-bottom: 1px solid var(--border);
+  }
+  .avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800;
+    margin-bottom: 14px;
+  }
+  .profile-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .profile-sub { font-size: 13px; color: var(--text3); }
+  .profile-section { padding: 20px; }
+  .profile-section h3 { font-size: 15px; font-weight: 700; color: var(--text2); margin-bottom: 12px; }
+  .profile-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .profile-row {
+    display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+    border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s;
+  }
+  .profile-row:last-child { border-bottom: none; }
+  .profile-row:active { background: var(--bg3); }
+  .profile-row-icon { width: 36px; height: 36px; background: var(--bg3); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .profile-row-icon svg { width: 18px; height: 18px; stroke: var(--accent2); }
+  .profile-row-text .title { font-size: 14px; font-weight: 500; }
+  .profile-row-text .sub { font-size: 12px; color: var(--text3); }
+  .profile-row-chevron { margin-left: auto; }
+  .profile-row-chevron svg { width: 16px; height: 16px; stroke: var(--text3); }
+  .profile-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .stat-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 10px; text-align: center; }
+  .stat-card .num { font-size: 22px; font-weight: 800; color: var(--accent2); }
+  .stat-card .lbl { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* ORDER HISTORY */
+  .order-hist-item { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 10px; }
+  .order-hist-item .top { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .order-hist-item .order-id { font-size: 13px; font-weight: 700; }
+  .order-hist-item .date { font-size: 12px; color: var(--text3); }
+  .order-hist-item .desc { font-size: 13px; color: var(--text2); margin-bottom: 8px; }
+  .order-status { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+  .order-status.delivered { background: rgba(74,222,128,0.1); color: #4ade80; }
+  .order-status.processing { background: rgba(251,191,36,0.1); color: #fbbf24; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; top: 70px; left: 50%; transform: translateX(-50%) translateY(-20px);
+    background: var(--bg4); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 10px 18px;
+    font-size: 13px; font-weight: 600; color: var(--text);
+    z-index: 999; opacity: 0; pointer-events: none;
+    transition: all 0.25s; white-space: nowrap;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; }
+
+  /* FEATURED BANNER */
+  .featured-banner {
+    margin: 12px 16px;
+    background: linear-gradient(135deg, #0d1f3a 0%, #1a0d2e 100%);
+    border-radius: var(--radius); padding: 20px;
+    border: 1px solid rgba(56,189,248,0.2);
+    display: flex; align-items: center; gap: 16px; cursor: pointer;
+  }
+  .featured-banner:active { transform: scale(0.98); }
+  .featured-banner .icon { font-size: 48px; }
+  .featured-banner h4 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .featured-banner p { font-size: 12px; color: var(--text2); }
+  .featured-banner .badge-new { background: var(--accent3); color: #000; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 4px; display: inline-block; margin-bottom: 6px; }
+
+  .tag-new { background: rgba(16,185,129,0.15); color: #10b981; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; display: inline-block; }
+  .tag-hot { background: rgba(239,68,68,0.15); color: #ef4444; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; display: inline-block; }
+
+  /* Scrollable sections */
+  .hscroll { overflow-x: auto; display: flex; gap: 12px; padding: 0 16px 8px; }
+  .hscroll::-webkit-scrollbar { display: none; }
+  .hscroll .product-card { min-width: 150px; flex-shrink: 0; }
+
+  /* Divider */
+  .divider { height: 8px; background: var(--bg2); margin: 8px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  input[type="text"], input[type="tel"] { -webkit-appearance: none; }
+
+  .filter-scroll { display: flex; gap: 8px; padding: 0 16px 8px; overflow-x: auto; }
+  .filter-scroll::-webkit-scrollbar { display: none; }
+  .filter-chip { background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 500; color: var(--text2); cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+  .filter-chip.active { background: rgba(108,99,255,0.15); border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><div class="toast-dot"></div><span id="toast-msg">Добавлено в корзину</span></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-item active" id="nav-home" onclick="showPage('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+    <span>Главная</span>
+  </div>
+  <div class="nav-item" id="nav-catalog" onclick="showPage('catalog')">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    <span>Каталог</span>
+  </div>
+  <div class="nav-item" id="nav-cart" onclick="showPage('cart')">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.98 1.61h9.72a2 2 0 001.98-1.61L23 6H6"/></svg>
+    <span>Корзина</span>
+    <div class="cart-badge" id="cart-badge">0</div>
+  </div>
+  <div class="nav-item" id="nav-profile" onclick="showPage('profile')">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span>Профиль</span>
+  </div>
+</nav>
+
+<!-- =============== HOME PAGE =============== -->
+<div class="page active" id="page-home">
+  <div class="header">
+    <div class="logo">Nova<span>Tech</span></div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="showPage('cart')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.98 1.61h9.72a2 2 0 001.98-1.61L23 6H6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-tag">🔥 Хит продаж</div>
+    <h2>Sony WH-1000XM6<br><em>Бесшумный мир</em></h2>
+    <p>Лучшее шумоподавление<br>на рынке 2025</p>
+    <button class="hero-btn" onclick="openProduct(0)">
+      Смотреть
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke="#fff" width="14" height="14"><polyline points="9,18 15,12 9,6"/></svg>
+    </button>
+    <div class="hero-price">
+      <div class="old">34 990 ₽</div>
+      <div class="new">24 990 ₽</div>
+    </div>
+  </div>
+
+  <div style="padding: 16px 16px 4px;">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div style="background:linear-gradient(135deg,#0f2027,#203a43); border-radius:var(--radius); padding:16px; border:1px solid rgba(56,189,248,0.15); cursor:pointer;" onclick="filterCat('phones')">
+        <div style="font-size:28px;margin-bottom:8px;">📱</div>
+        <div style="font-size:14px;font-weight:700;">Смартфоны</div>
+        <div style="font-size:11px;color:var(--text3);">16 товаров</div>
+      </div>
+      <div style="background:linear-gradient(135deg,#1a0533,#2d1b69); border-radius:var(--radius); padding:16px; border:1px solid rgba(108,99,255,0.2); cursor:pointer;" onclick="filterCat('audio')">
+        <div style="font-size:28px;margin-bottom:8px;">🎧</div>
+        <div style="font-size:14px;font-weight:700;">Аудио</div>
+        <div style="font-size:11px;color:var(--text3);">24 товара</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="featured-banner" onclick="openProduct(3)">
+    <div class="icon">⌚</div>
+    <div>
+      <div class="badge-new">NEW 2025</div>
+      <h4>Apple Watch Ultra 3</h4>
+      <p>Titanium · GPS · LTE · 36h</p>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <h3>Популярные</h3>
+    <button class="see-all" onclick="showPage('catalog')">Все →</button>
+  </div>
+  <div class="hscroll" id="popular-grid"></div>
+
+  <div class="divider"></div>
+
+  <div class="section-header">
+    <h3>Новинки</h3>
+    <button class="see-all" onclick="showPage('catalog')">Все →</button>
+  </div>
+  <div class="hscroll" id="new-grid"></div>
+
+  <div style="height:16px;"></div>
+</div>
+
+<!-- =============== CATALOG PAGE =============== -->
+<div class="page" id="page-catalog">
+  <div class="header">
+    <div class="logo">Nova<span>Tech</span></div>
+  </div>
+
+  <div class="search-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="search-input" placeholder="Поиск товаров..." oninput="filterProducts()">
+  </div>
+
+  <div class="filter-scroll" id="filter-chips">
+    <div class="filter-chip active" data-cat="all" onclick="setFilter('all')">Все</div>
+    <div class="filter-chip" data-cat="phones" onclick="setFilter('phones')">📱 Смартфоны</div>
+    <div class="filter-chip" data-cat="audio" onclick="setFilter('audio')">🎧 Аудио</div>
+    <div class="filter-chip" data-cat="watches" onclick="setFilter('watches')">⌚ Умные часы</div>
+    <div class="filter-chip" data-cat="tablets" onclick="setFilter('tablets')">📱 Планшеты</div>
+    <div class="filter-chip" data-cat="accessories" onclick="setFilter('accessories')">🔌 Аксессуары</div>
+  </div>
+
+  <div class="products-grid" id="catalog-grid"></div>
+</div>
+
+<!-- =============== PRODUCT PAGE =============== -->
+<div class="page" id="page-product">
+  <div class="product-page-img" id="product-img-area">
+    <div class="back-btn" onclick="history.back(); goBack()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15,18 9,12 15,6"/></svg>
+    </div>
+    <div id="product-emoji" style="font-size:120px;"></div>
+  </div>
+  <div class="product-page-content" id="product-content"></div>
+  <div class="page-add-btn">
+    <button class="big-btn" id="main-add-btn" onclick="addToCartFromPage()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.98 1.61h9.72a2 2 0 001.98-1.61L23 6H6"/></svg>
+      В корзину
+    </button>
+  </div>
+</div>
+
+<!-- =============== CART PAGE =============== -->
+<div class="page" id="page-cart">
+  <div class="header">
+    <h2 style="font-size:20px; font-weight:800;">Корзина</h2>
+  </div>
+  <div id="cart-content"></div>
+</div>
+
+<!-- =============== CHECKOUT PAGE =============== -->
+<div class="page" id="page-checkout">
+  <div class="header">
+    <div class="back-btn" style="position:static;backdrop-filter:none;background:var(--bg3);border:1px solid var(--border);" onclick="showPage('cart')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15,18 9,12 15,6"/></svg>
+    </div>
+    <h2 style="font-size:18px; font-weight:800; flex:1; text-align:center;">Оформление заказа</h2>
+    <div style="width:38px;"></div>
+  </div>
+  <div class="checkout-form">
+    <div class="form-section">
+      <h3>Контактные данные</h3>
+      <div class="form-field">
+        <label>Имя</label>
+        <input type="text" id="f-name" placeholder="Иван Иванов">
+      </div>
+      <div class="form-field">
+        <label>Телефон</label>
+        <input type="tel" id="f-phone" placeholder="+7 (999) 123-45-67">
+      </div>
+    </div>
+    <div class="form-section">
+      <h3>Доставка</h3>
+      <div class="form-field">
+        <label>Адрес</label>
+        <input type="text" id="f-address" placeholder="Москва, ул. Примерная, 1, кв. 25">
+      </div>
+      <div class="form-field">
+        <label>Комментарий</label>
+        <textarea id="f-comment" placeholder="Домофон, пожелания к заказу..."></textarea>
+      </div>
+    </div>
+    <div class="order-summary" id="checkout-summary"></div>
+    <button class="big-btn" onclick="placeOrder()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20,6 9,17 4,12"/></svg>
+      Подтвердить заказ
+    </button>
+  </div>
+</div>
+
+<!-- =============== SUCCESS PAGE =============== -->
+<div class="page" id="page-success">
+  <div class="success-page">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg>
+    </div>
+    <h2>Заказ оформлен!</h2>
+    <p>Мы получили ваш заказ и уже передаём его в обработку.</p>
+    <p style="font-size:13px;color:var(--text3);">Ожидайте звонка от нашего менеджера</p>
+    <div class="order-num">Номер заказа: <span id="order-number">#NT-00000</span></div>
+    <button class="big-btn" onclick="showPage('home')" style="max-width:280px;">
+      На главную
+    </button>
+  </div>
+</div>
+
+<!-- =============== PROFILE PAGE =============== -->
+<div class="page" id="page-profile">
+  <div class="header">
+    <div class="logo">Nova<span>Tech</span></div>
+  </div>
+  <div class="profile-header">
+    <div class="avatar">АВ</div>
+    <div class="profile-name">Алексей Волков</div>
+    <div class="profile-sub">Клиент с 2024 года</div>
+  </div>
+  <div class="profile-section">
+    <div class="profile-stats">
+      <div class="stat-card"><div class="num">8</div><div class="lbl">Заказов</div></div>
+      <div class="stat-card"><div class="num">3</div><div class="lbl">В избр.</div></div>
+      <div class="stat-card"><div class="num">1</div><div class="lbl">Отзывов</div></div>
+    </div>
+
+    <h3>История заказов</h3>
+    <div style="margin-bottom:20px;">
+      <div class="order-hist-item">
+        <div class="top"><span class="order-id">#NT-8847</span><span class="date">14 апр 2025</span></div>
+        <div class="desc">iPhone 16 Pro Max, AirPods Pro 3</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="order-status delivered">✓ Доставлен</span>
+          <span style="font-size:14px;font-weight:700;color:var(--accent2);">149 980 ₽</span>
+        </div>
+      </div>
+      <div class="order-hist-item">
+        <div class="top"><span class="order-id">#NT-8231</span><span class="date">2 мар 2025</span></div>
+        <div class="desc">Sony WH-1000XM5</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="order-status delivered">✓ Доставлен</span>
+          <span style="font-size:14px;font-weight:700;color:var(--accent2);">22 490 ₽</span>
+        </div>
+      </div>
+    </div>
+
+    <h3>Аккаунт</h3>
+    <div class="profile-card">
+      <div class="profile-row">
+        <div class="profile-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div class="profile-row-text"><div class="title">Личные данные</div><div class="sub">Имя, телефон, почта</div></div>
+        <div class="profile-row-chevron"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9,18 15,12 9,6"/></svg></div>
+      </div>
+      <div class="profile-row">
+        <div class="profile-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div class="profile-row-text"><div class="title">Адреса доставки</div><div class="sub">Москва, ул. Примерная, 1</div></div>
+        <div class="profile-row-chevron"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9,18 15,12 9,6"/></svg></div>
+      </div>
+    </div>
+
+    <div style="height:16px;"></div>
+    <h3>Контакты магазина</h3>
+    <div class="profile-card">
+      <div class="profile-row">
+        <div class="profile-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.07 9.81 19.79 19.79 0 011.06 1.18 2 2 0 013 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></div>
+        <div class="profile-row-text"><div class="title">+7 (800) 600-00-01</div><div class="sub">Бесплатно, 9:00–21:00</div></div>
+      </div>
+      <div class="profile-row">
+        <div class="profile-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+        <div class="profile-row-text"><div class="title">@NovaTechSupport</div><div class="sub">Telegram поддержка</div></div>
+      </div>
+    </div>
+    <div style="height:24px;"></div>
+  </div>
+</div>
+
+<script>
+// =================== DATA ===================
+const products = [
+  { id:0, name:"Sony WH-1000XM6", brand:"Sony", cat:"audio", emoji:"🎧", price:24990, oldPrice:34990, desc:"Флагманские наушники с лучшим в классе активным шумоподавлением. Bluetooth 5.3, 30 часов работы, мультиточечное подключение.", badge:"sale", specs:[["Тип","Накладные"],["ANC","Да, адаптивное"],["Bluetooth","5.3"],["Время работы","30 ч"],["Зарядка","USB-C 30 мин = 3 ч"],["Вес","255 г"]], rating:4.9, reviews:1247 },
+  { id:1, name:"iPhone 16 Pro Max", brand:"Apple", cat:"phones", emoji:"📱", price:119990, oldPrice:129990, desc:"Флагман Apple с чипом A18 Pro, камерой 48 МП и дисплеем ProMotion 120 Гц. Titanium корпус, Action Button.", badge:"hot", specs:[["Экран","6.9\" Super Retina XDR"],["Чип","A18 Pro"],["Камера","48+48+12 МП"],["Аккумулятор","4685 мАч"],["Память","256 ГБ / 512 ГБ"],["5G","Да"]], rating:4.8, reviews:3420 },
+  { id:2, name:"AirPods Pro 3", brand:"Apple", cat:"audio", emoji:"🎵", price:22990, oldPrice:24990, desc:"Следующее поколение AirPods с адаптивным шумоподавлением, Lossless Audio через Apple USB-C и кейсом с динамиком.", badge:"new", specs:[["Чип","H3"],["ANC","Адаптивный"],["Время работы","6 ч + 30 ч кейс"],["Защита","IP54"],["Подключение","Bluetooth 5.4"]], rating:4.7, reviews:891 },
+  { id:3, name:"Apple Watch Ultra 3", brand:"Apple", cat:"watches", emoji:"⌚", price:89990, oldPrice:99990, desc:"Профессиональные умные часы для экстремальных активностей. Titanium корпус, двойная GPS, до 36 часов без зарядки.", badge:"new", specs:[["Корпус","49 мм Titanium"],["Дисплей","Always-On Retina"],["GPS","L1+L5"],["Батарея","36 ч / 60 ч Low Power"],["Защита","MIL-STD-810H, IP6X"],["Чип","S10"]], rating:4.9, reviews:674 },
+  { id:4, name:"Samsung Galaxy S25 Ultra", brand:"Samsung", cat:"phones", emoji:"📲", price:109990, oldPrice:119990, desc:"Флагман Samsung с S Pen, AI-функциями и камерой 200 МП. Titanium корпус, Snapdragon 8 Elite.", badge:"sale", specs:[["Экран","6.9\" Dynamic AMOLED"],["Чип","Snapdragon 8 Elite"],["Камера","200+50+12+10 МП"],["Аккумулятор","5000 мАч"],["Память","256 ГБ"], ["S Pen","Да"]], rating:4.7, reviews:2103 },
+  { id:5, name:"iPad Pro M4", brand:"Apple", cat:"tablets", emoji:"🖥️", price:99990, oldPrice:109990, desc:"Ультратонкий iPad Pro на чипе M4. OLED дисплей 11\", поддержка Apple Pencil Pro и Magic Keyboard.", badge:"new", specs:[["Дисплей","11\" OLED Ultra Retina XDR"],["Чип","M4"],["Память","256 ГБ"],["Камера","12 МП"],["Подключение","Wi-Fi 6E, 5G"],["Толщина","5.1 мм"]], rating:4.8, reviews:445 },
+  { id:6, name:"Sony WF-1000XM6", brand:"Sony", cat:"audio", emoji:"🎶", price:14990, oldPrice:19990, desc:"TWS-наушники с передовым ANC, автономностью 12 часов и Hi-Res Audio через LDAC.", badge:"sale", specs:[["Тип","Вставные TWS"],["ANC","Да"],["Время работы","12 ч + 24 ч кейс"],["Кодеки","LDAC, AAC"],["Защита","IPX4"]], rating:4.6, reviews:782 },
+  { id:7, name:"MagSafe Charger 25W", brand:"Apple", cat:"accessories", emoji:"🔌", price:3490, oldPrice:4490, desc:"Быстрая беспроводная зарядка 25 Вт для iPhone 15 и новее. Встроенный магнит для точного позиционирования.", badge:null, specs:[["Мощность","25 Вт"],["Совместимость","iPhone 15+"],["Тип","MagSafe"],["Кабель","USB-C 1 м"]], rating:4.5, reviews:312 },
+  { id:8, name:"Google Pixel 9 Pro", brand:"Google", cat:"phones", emoji:"🤖", price:84990, oldPrice:89990, desc:"Флагман Google с лучшей AI-камерой, Tensor G4 и 7 лет обновлений Android.", badge:"new", specs:[["Экран","6.3\" LTPO OLED"],["Чип","Tensor G4"],["Камера","50+48+48 МП"],["Аккумулятор","4700 мАч"],["Память","128 ГБ"]], rating:4.6, reviews:567 },
+  { id:9, name:"Beats Studio Pro", brand:"Beats", cat:"audio", emoji:"🔊", price:19990, oldPrice:24990, desc:"Профессиональные студийные наушники с ANC, USB-C и поддержкой Apple Lossless через провод.", badge:"sale", specs:[["Тип","Накладные"],["ANC","Да"],["Bluetooth","5.3"],["Время работы","40 ч"],["Лossless","USB-C Audio"]], rating:4.4, reviews:234 },
+  { id:10, name:"Samsung Galaxy Watch 7", brand:"Samsung", cat:"watches", emoji:"⌚", price:24990, oldPrice:29990, desc:"Умные часы с расширенным мониторингом здоровья, Galaxy AI и AMOLED дисплеем 44 мм.", badge:null, specs:[["Экран","44 мм Super AMOLED"],["Чип","Exynos W1000"],["ОС","Wear OS 5"],["Батарея","40 ч"],["Защита","IP68, 5ATM"]], rating:4.5, reviews:891 },
+  { id:11, name:"Anker PowerBank 30000", brand:"Anker", cat:"accessories", emoji:"🔋", price:5990, oldPrice:7990, desc:"Мощный портативный аккумулятор 30000 мАч с быстрой зарядкой 65 Вт. 3 порта одновременно.", badge:"sale", specs:[["Ёмкость","30000 мАч"],["Мощность","65 Вт"],["Порты","2x USB-C, 1x USB-A"],["Вес","680 г"]], rating:4.7, reviews:1544 },
+];
+
+let cart = JSON.parse(localStorage.getItem('nt_cart') || '[]');
+let currentProductId = null;
+let prevPage = 'home';
+let currentFilter = 'all';
+
+// =================== INIT ===================
+function init() {
+  if (window.Telegram && window.Telegram.WebApp) {
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand();
+  }
+  renderPopular();
+  renderNew();
+  renderCatalog();
+  updateCartBadge();
+}
+
+// =================== NAVIGATION ===================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const navEl = document.getElementById('nav-' + name);
+  if (navEl) navEl.classList.add('active');
+  if (name === 'cart') renderCart();
+  if (name === 'checkout') renderCheckoutSummary();
+  window.scrollTo(0, 0);
+}
+
+function goBack() { showPage(prevPage); }
+
+function filterCat(cat) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.cat === cat);
+  });
+  showPage('catalog');
+  renderCatalog();
+}
+
+function setFilter(cat) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.cat === cat);
+  });
+  renderCatalog();
+}
+
+// =================== RENDER HOME ===================
+function renderPopular() {
+  const pop = [0,1,4,9];
+  document.getElementById('popular-grid').innerHTML = pop.map(id => miniCard(products[id])).join('');
+}
+
+function renderNew() {
+  const newP = [2,3,5,8];
+  document.getElementById('new-grid').innerHTML = newP.map(id => miniCard(products[id])).join('');
+}
+
+function miniCard(p) {
+  const badgeHtml = p.badge ? `<div class="badge ${p.badge}">${p.badge==='new'?'NEW':p.badge==='hot'?'HOT':'SALE'}</div>` : '';
+  return `<div class="product-card" onclick="openProduct(${p.id})">
+    ${badgeHtml}
+    <div class="product-img">${p.emoji}</div>
+    <div class="product-info">
+      <div class="name">${p.name}</div>
+      <div class="brand">${p.brand}</div>
+      <div class="price-row">
+        <div>
+          <div class="price">${fmt(p.price)}</div>
+          ${p.oldPrice ? `<div class="old-price">${fmt(p.oldPrice)}</div>` : ''}
+        </div>
+        <button class="add-btn" onclick="event.stopPropagation();addToCart(${p.id})">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// =================== CATALOG ===================
+function filterProducts() {
+  renderCatalog();
+}
+
+function renderCatalog() {
+  const q = (document.getElementById('search-input')?.value || '').toLowerCase();
+  let filtered = products.filter(p => {
+    const matchCat = currentFilter === 'all' || p.cat === currentFilter;
+    const matchQ = !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  document.getElementById('catalog-grid').innerHTML = filtered.length ?
+    filtered.map(p => {
+      const badgeHtml = p.badge ? `<div class="badge ${p.badge}">${p.badge==='new'?'NEW':p.badge==='hot'?'HOT':'SALE'}</div>` : '';
+      return `<div class="product-card" onclick="openProduct(${p.id})">
+        ${badgeHtml}
+        <div class="product-img">${p.emoji}</div>
+        <div class="product-info">
+          <div class="name">${p.name}</div>
+          <div class="brand">${p.brand}</div>
+          <div class="price-row">
+            <div>
+              <div class="price">${fmt(p.price)}</div>
+              ${p.oldPrice ? `<div class="old-price">${fmt(p.oldPrice)}</div>` : ''}
+            </div>
+            <button class="add-btn" onclick="event.stopPropagation();addToCart(${p.id})">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>`;
+    }).join('') :
+    `<div style="grid-column:1/-1;padding:40px 20px;text-align:center;color:var(--text3);font-size:14px;">Товары не найдены</div>`;
+}
+
+// =================== PRODUCT PAGE ===================
+function openProduct(id) {
+  prevPage = document.querySelector('.page.active').id.replace('page-','');
+  currentProductId = id;
+  const p = products[id];
+  document.getElementById('product-emoji').textContent = p.emoji;
+
+  const stars = '★'.repeat(Math.floor(p.rating)) + (p.rating % 1 >= 0.5 ? '½' : '');
+  const disc = p.oldPrice ? Math.round((1 - p.price/p.oldPrice)*100) : 0;
+
+  document.getElementById('product-content').innerHTML = `
+    <div class="product-page-brand">${p.brand}</div>
+    <div class="product-page-name">${p.name}</div>
+    <div class="product-page-prices">
+      <div class="product-page-price">${fmt(p.price)}</div>
+      ${p.oldPrice ? `<div class="product-page-old">${fmt(p.oldPrice)}</div>` : ''}
+      ${disc ? `<div class="product-page-discount">-${disc}%</div>` : ''}
+    </div>
+    <div class="rating-row">
+      <span class="stars">${'★'.repeat(5)}</span>
+      <span class="rating-text">${p.rating} · ${p.reviews.toLocaleString('ru')} отзывов</span>
+    </div>
+    <div class="product-page-desc">${p.desc}</div>
+    <div class="specs">
+      <h4>Характеристики</h4>
+      ${p.specs.map(s => `<div class="spec-row"><span class="k">${s[0]}</span><span class="v">${s[1]}</span></div>`).join('')}
+    </div>
+  `;
+
+  const inCart = cart.find(c => c.id === id);
+  const btn = document.getElementById('main-add-btn');
+  if (inCart) {
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20,6 9,17 4,12"/></svg> В корзине (${inCart.qty})`;
+    btn.classList.add('added');
+  } else {
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.98 1.61h9.72a2 2 0 001.98-1.61L23 6H6"/></svg> В корзину`;
+    btn.classList.remove('added');
+  }
+
+  showPage('product');
+}
+
+function addToCartFromPage() {
+  addToCart(currentProductId);
+  const btn = document.getElementById('main-add-btn');
+  const inCart = cart.find(c => c.id === currentProductId);
+  btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20,6 9,17 4,12"/></svg> В корзине (${inCart.qty})`;
+  btn.classList.add('added');
+}
+
+// =================== CART ===================
+function addToCart(id) {
+  const existing = cart.find(c => c.id === id);
+  if (existing) {
+    existing.qty++;
+  } else {
+    cart.push({ id, qty: 1 });
+  }
+  saveCart();
+  updateCartBadge();
+  showToast('Добавлено в корзину');
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  saveCart();
+  updateCartBadge();
+  renderCart();
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) {
+    removeFromCart(id);
+    return;
+  }
+  saveCart();
+  renderCart();
+}
+
+function saveCart() {
+  localStorage.setItem('nt_cart', JSON.stringify(cart));
+}
+
+function updateCartBadge() {
+  const total = cart.reduce((s, c) => s + c.qty, 0);
+  const badge = document.getElementById('cart-badge');
+  badge.textContent = total;
+  badge.classList.toggle('show', total > 0);
+}
+
+function renderCart() {
+  const el = document.getElementById('cart-content');
+  if (cart.length === 0) {
+    el.innerHTML = `<div class="cart-empty">
+      <div class="icon">🛒</div>
+      <p>Корзина пуста</p>
+      <p class="sub">Добавьте товары из каталога</p>
+      <button class="big-btn" style="max-width:200px;margin-top:8px;" onclick="showPage('catalog')">В каталог</button>
+    </div>`;
+    return;
+  }
+
+  const total = cart.reduce((s, c) => s + products[c.id].price * c.qty, 0);
+  const count = cart.reduce((s, c) => s + c.qty, 0);
+
+  el.innerHTML = `
+    <div class="cart-items">
+      ${cart.map(c => {
+        const p = products[c.id];
+        return `<div class="cart-item">
+          <div class="cart-item-img">${p.emoji}</div>
+          <div class="cart-item-info">
+            <div class="name">${p.name}</div>
+            <div class="price">${fmt(p.price * c.qty)}</div>
+          </div>
+          <div class="cart-item-actions">
+            <button class="del-btn" onclick="removeFromCart(${c.id})">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14H6L5,6"/><path d="M10,11v6"/><path d="M14,11v6"/><path d="M9,6V4h6v2"/></svg>
+            </button>
+            <div class="qty-ctrl">
+              <div class="qty-btn" onclick="changeQty(${c.id},-1)">−</div>
+              <div class="qty-num">${c.qty}</div>
+              <div class="qty-btn" onclick="changeQty(${c.id},1)">+</div>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="cart-footer">
+      <div class="cart-total-row">
+        <div>
+          <div class="label">Итого</div>
+          <div class="cart-items-count">${count} товар${count===1?'':'ов'}</div>
+        </div>
+        <div class="amount">${fmt(total)}</div>
+      </div>
+      <button class="big-btn" onclick="showPage('checkout')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        Оформить заказ
+      </button>
+    </div>`;
+}
+
+// =================== CHECKOUT ===================
+function renderCheckoutSummary() {
+  const total = cart.reduce((s, c) => s + products[c.id].price * c.qty, 0);
+  document.getElementById('checkout-summary').innerHTML = `
+    <h3>Ваш заказ</h3>
+    ${cart.map(c => {
+      const p = products[c.id];
+      return `<div class="summary-item"><span class="item-name">${p.name} × ${c.qty}</span><span class="item-price">${fmt(p.price * c.qty)}</span></div>`;
+    }).join('')}
+    <hr class="summary-divider">
+    <div class="summary-item"><span class="item-name" style="color:var(--text3);">Доставка</span><span class="item-price" style="color:var(--success);">Бесплатно</span></div>
+    <div class="summary-total"><span>Итого</span><span class="total-price">${fmt(total)}</span></div>
+  `;
+}
+
+function placeOrder() {
+  const name = document.getElementById('f-name').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const address = document.getElementById('f-address').value.trim();
+
+  if (!name) { showToast('Введите имя'); return; }
+  if (!phone) { showToast('Введите телефон'); return; }
+  if (!address) { showToast('Введите адрес'); return; }
+
+  const orderNum = '#NT-' + Math.floor(10000 + Math.random()*90000);
+  document.getElementById('order-number').textContent = orderNum;
+
+  cart = [];
+  saveCart();
+  updateCartBadge();
+
+  if (window.Telegram && window.Telegram.WebApp) {
+    Telegram.WebApp.MainButton.hide();
+  }
+
+  showPage('success');
+}
+
+// =================== UTILS ===================
+function fmt(n) {
+  return n.toLocaleString('ru-RU') + ' ₽';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// =================== START ===================
+init();
+</script>
+</body>
+</html>
